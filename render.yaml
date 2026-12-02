@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: mapedit-ai-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: OCR_ENGINE
+        value: tesseract

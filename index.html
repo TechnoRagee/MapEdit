@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Image Map Editor</title>
+  <meta name="description" content="Lightweight, framework-free browser application to create interactive HTML image maps with manual and AI-assisted polygon region detection.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/editor.css">
+</head>
+<body>
+  <div id="app-layout">
+    <!-- Header -->
+    <header id="app-header">
+      <div class="brand-section">
+        <svg class="brand-icon" viewBox="0 0 24 24">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+        </svg>
+        <h1 class="brand-title">AI Image Map Editor</h1>
+        <span class="brand-badge" style="background: rgba(34, 197, 94, 0.15); color: #4ade80; border-color: rgba(34, 197, 94, 0.3);">V5 PRODUCTION</span>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-new" class="btn" title="Create New Project">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          <span class="btn-text">New</span>
+        </button>
+
+        <button id="btn-upload-image" class="btn btn-primary" title="Upload Image (PNG, JPG, WebP)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span class="btn-text">Upload Image</span>
+        </button>
+
+        <button id="btn-load-karnataka" class="btn" title="Load Karnataka District Map (Map/Karnataka-Index-Map.jpg)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <span class="btn-text">Karnataka Map</span>
+        </button>
+
+        <button id="btn-load-kerala" class="btn" title="Load Kerala District Map (Map/Kerala-Index-Map.jpg)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <span class="btn-text">Kerala Map</span>
+        </button>
+
+        <button id="btn-open-project" class="btn" title="Open Saved Project (.json)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span class="btn-text">Open</span>
+        </button>
+
+        <button id="btn-import-html" class="btn" title="Import existing HTML image map (<map> and <area> tags)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17l6-6-6-6M12 19h8"/></svg>
+          <span class="btn-text">Import HTML</span>
+        </button>
+
+        <div class="divider"></div>
+
+        <button id="btn-ai-detect" class="btn" title="AI Automatic Region Detection" style="background: linear-gradient(135deg, #6366f1, #a855f7); border-color: #7c3aed; color: #ffffff; font-weight: 600;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+          <span class="btn-text">AI Detect</span>
+        </button>
+
+        <div class="divider"></div>
+
+        <button id="btn-undo" class="btn btn-icon" title="Undo (Ctrl+Z)" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
+
+        <button id="btn-redo" class="btn btn-icon" title="Redo (Ctrl+Y)" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+        </button>
+
+        <div class="divider"></div>
+
+        <button id="btn-zoom-fit" class="btn" title="Fit to Screen"><span class="btn-text">Fit</span></button>
+        <button id="btn-zoom-100" class="btn" title="100% Zoom"><span class="btn-text">100%</span></button>
+
+        <div class="divider"></div>
+
+        <button id="btn-qc" class="btn" title="Topology & Quality Control Check">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span class="btn-text">QC</span> <span id="qc-badge" class="badge-count hidden" style="background: #ef4444; margin-left: 4px;">0</span>
+        </button>
+
+        <button id="btn-batch" class="btn" title="Batch Process Multiple Maps">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
+          <span class="btn-text">Batch</span>
+        </button>
+
+        <button id="btn-history" class="btn" title="Version History & Checkpoints">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span class="btn-text">History</span> <span id="history-badge" class="badge-count hidden" style="background: #3b82f6; margin-left: 4px;">0</span>
+        </button>
+
+        <button id="btn-header-bulk-link" class="btn" title="Bulk Link / URL Allocator" style="border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span class="btn-text">Bulk Link</span>
+        </button>
+
+        <div class="divider"></div>
+
+        <button id="btn-preview" class="btn" title="Test Clickable Image Map">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span class="btn-text">Preview</span>
+        </button>
+
+        <button id="btn-export" class="btn btn-success" title="Export HTML, SVG & JSON">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="btn-text">Export</span>
+        </button>
+
+        <button id="btn-toggle-sidebar" class="btn btn-icon sidebar-toggle-btn" title="Toggle Properties & Layers (P)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Toolbar -->
+    <aside id="app-toolbar">
+      <button class="tool-btn active" data-tool="select" data-tooltip="Select / Edit (S)">
+        <svg viewBox="0 0 24 24"><path d="M3 3l7 18 3-7 7-3L3 3z"/></svg>
+      </button>
+
+      <button class="tool-btn" data-tool="poly" data-tooltip="Polygon Tool (P)">
+        <svg viewBox="0 0 24 24"><path d="M12 2l8 5v10l-8 5-8-5V7l8-5z"/><circle cx="12" cy="2" r="1.5"/><circle cx="20" cy="7" r="1.5"/><circle cx="20" cy="17" r="1.5"/><circle cx="12" cy="22" r="1.5"/><circle cx="4" cy="17" r="1.5"/><circle cx="4" cy="7" r="1.5"/></svg>
+      </button>
+
+      <button class="tool-btn" data-tool="freehand" data-tooltip="Freehand Polygon Tool (F)">
+        <svg viewBox="0 0 24 24"><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/><path d="M4 20h16"/></svg>
+      </button>
+
+      <button class="tool-btn" data-tool="ai-point" data-tooltip="AI Assisted Point Tool (W)" style="color: #c084fc;">
+        <svg viewBox="0 0 24 24"><path d="M15 4l5 5L8 21l-5 1 1-5L15 4z"/><circle cx="18" cy="6" r="2"/></svg>
+      </button>
+
+      <button class="tool-btn" data-tool="rect" data-tooltip="Rectangle Tool (R)">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></svg>
+      </button>
+
+      <button class="tool-btn" data-tool="circle" data-tooltip="Circle Tool (C)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>
+      </button>
+
+      <div class="toolbar-separator"></div>
+
+      <button class="tool-btn" data-tool="pan" data-tooltip="Pan Workspace (H or Space)">
+        <svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+      </button>
+    </aside>
+
+    <!-- Workspace & Canvas -->
+    <main id="workspace">
+      <!-- AI Candidate Review Banner -->
+      <div id="ai-review-banner" class="ai-banner hidden">
+        <div class="ai-banner-content">
+          <span class="ai-pulse-dot"></span>
+          <span id="ai-banner-text">AI Candidates Detected</span>
+          <div class="ai-banner-actions">
+            <button id="btn-ai-accept-all" class="btn btn-success" style="height: 26px; font-size: 11px;">Accept All</button>
+            <button id="btn-ai-reject-all" class="btn btn-danger" style="height: 26px; font-size: 11px;">Reject All</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="canvas-container">
+        <canvas id="map-canvas"></canvas>
+
+        <!-- Interactive Map Viewport Scrollbars -->
+        <div id="map-scrollbar-v" class="map-scrollbar map-scrollbar-vertical" title="Scroll vertically">
+          <div id="map-scrollbar-v-thumb" class="map-scrollbar-thumb"></div>
+        </div>
+        <div id="map-scrollbar-h" class="map-scrollbar map-scrollbar-horizontal" title="Scroll horizontally">
+          <div id="map-scrollbar-h-thumb" class="map-scrollbar-thumb"></div>
+        </div>
+        <div id="map-scrollbar-corner" class="map-scrollbar-corner"></div>
+      </div>
+    </main>
+
+    <!-- Sidebar Panel: Properties & Layers -->
+    <aside id="properties-panel">
+      <div class="panel-tab-bar">
+        <button id="tab-btn-props" class="panel-tab-btn active">Properties</button>
+        <button id="tab-btn-layers" class="panel-tab-btn">Layers <span id="layers-badge" class="badge-count">0</span></button>
+        <button id="btn-close-sidebar" class="panel-tab-btn panel-close-btn" title="Close Panel">✕</button>
+      </div>
+
+      <!-- Properties View -->
+      <div id="panel-view-props" class="panel-view">
+        <div class="panel-header">
+          <h2 class="panel-title">Area Properties</h2>
+          <span id="prop-type" class="type-pill">SELECT</span>
+        </div>
+
+        <div class="panel-body">
+          <div id="empty-props-msg" class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            <p>Select a region on the canvas or draw a new shape to configure its properties.</p>
+          </div>
+
+          <form id="props-form" class="hidden" onsubmit="return false;">
+            <!-- AI Proposal Review Actions -->
+            <div id="ai-candidate-box" class="ai-decision-box hidden">
+              <div class="ai-decision-header">
+                <span>🤖 AI Region Proposal</span>
+                <span id="ai-conf-badge" class="badge-count" style="background: #a855f7; color: white;">96%</span>
+              </div>
+              <p style="margin: 4px 0 8px 0; font-size: 11px; color: var(--text-secondary);">
+                AI-detected region candidate. Accept to mark verified for export.
+              </p>
+              <div style="display: flex; gap: 8px;">
+                <button id="btn-accept-area" class="btn btn-success" style="flex: 1; height: 28px; font-size: 11px;">✓ Accept</button>
+                <button id="btn-reject-area" class="btn btn-danger" style="flex: 1; height: 28px; font-size: 11px;">✕ Reject</button>
+              </div>
+            </div>
+
+            <!-- Topology Quality Control Alert & Auto-Repair -->
+            <div id="prop-issue-box" class="ai-decision-box hidden" style="border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.08);">
+              <div class="ai-decision-header">
+                <span style="color: #f87171;">⚠️ Topology Warning</span>
+                <span id="prop-issue-badge" class="badge-count" style="background: #ef4444; color: white;">Issue</span>
+              </div>
+              <p id="prop-issue-desc" style="margin: 4px 0 8px 0; font-size: 11px; color: #fca5a5;">
+                Polygon has self-intersecting segments.
+              </p>
+              <button id="btn-auto-repair-single" type="button" class="btn btn-primary" style="width: 100%; height: 28px; font-size: 11px; background: #dc2626; border-color: #b91c1c;">
+                ⚡ One-Click Auto-Repair
+              </button>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="prop-name">Region Name</label>
+              <input id="prop-name" class="form-input" type="text" placeholder="e.g. Building A">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="prop-href">Target URL (href)</label>
+              <input id="prop-href" class="form-input" type="text" placeholder="https://example.com/page">
+            </div>
+
+            <!-- URL Template Generator & Bulk Link Quick Button -->
+            <div class="form-group" style="background: rgba(14, 165, 233, 0.06); padding: 8px; border-radius: 4px; border: 1px dashed rgba(14, 165, 233, 0.3);">
+              <label class="form-label" style="color: #38bdf8; display: flex; justify-content: space-between;">
+                <span>URL Template</span>
+                <span style="font-size: 9px; opacity: 0.8;">{name}, {id}, {type}</span>
+              </label>
+              <div style="display: flex; gap: 6px;">
+                <input id="template-input" class="form-input" type="text" placeholder="https://example.com/{name}" style="height: 28px; font-size: 11px;">
+                <button id="btn-apply-template" type="button" class="btn btn-primary" style="height: 28px; padding: 0 8px; font-size: 11px;">Apply</button>
+              </div>
+
+              <!-- Quick Bulk Link Allocator Launcher -->
+              <button id="btn-prop-bulk-link" type="button" class="btn btn-secondary" style="width: 100%; height: 28px; font-size: 11px; margin-top: 8px; border-color: rgba(56, 189, 248, 0.4); color: #38bdf8; display: flex; align-items: center; justify-content: center; gap: 6px;" title="Open Bulk Link Allocator">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                Bulk Link Allocator (All Regions)...
+              </button>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="prop-alt">Alt Text</label>
+              <input id="prop-alt" class="form-input" type="text" placeholder="Descriptive alternative text">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="prop-title">Tooltip Title</label>
+              <input id="prop-title" class="form-input" type="text" placeholder="Hover tooltip text">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="prop-fill-color">Fill Color</label>
+                <input id="prop-fill-color" class="form-input" type="color" value="#3b82f6" style="height: 32px; padding: 2px;">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prop-stroke-color">Border Color</label>
+                <input id="prop-stroke-color" class="form-input" type="color" value="#2563eb" style="height: 32px; padding: 2px;">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="prop-target">Target Window</label>
+                <select id="prop-target" class="form-select">
+                  <option value="_self">_self (Same tab)</option>
+                  <option value="_blank">_blank (New tab)</option>
+                  <option value="_top">_top</option>
+                  <option value="_parent">_parent</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="prop-id">Area ID</label>
+                <input id="prop-id" class="form-input" type="text" readonly>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                <label class="form-label" for="prop-coords" style="margin: 0;">Original Coordinates</label>
+                <span id="prop-area-size" style="font-size: 10px; color: var(--text-muted);">Area: 0 px²</span>
+              </div>
+              <textarea id="prop-coords" class="form-textarea" rows="2" readonly></textarea>
+            </div>
+
+            <div style="display: flex; gap: 16px;">
+              <label class="checkbox-label">
+                <input id="prop-verified" type="checkbox" checked>
+                <span>Verified</span>
+              </label>
+              <label class="checkbox-label">
+                <input id="prop-locked" type="checkbox">
+                <span>🔒 Lock</span>
+              </label>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-footer">
+          <button id="btn-delete-area" class="btn btn-danger" style="width: 100%;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            Delete Region
+          </button>
+        </div>
+      </div>
+
+      <!-- Layers View -->
+      <div id="panel-view-layers" class="panel-view hidden">
+        <div class="panel-header">
+          <h2 class="panel-title">Layers / Regions</h2>
+          <span id="layers-counter-info" style="font-size: 11px; color: var(--text-muted);">Top = Front</span>
+        </div>
+        <div class="panel-body" style="padding: 8px;">
+          <!-- Search & Filter Bar -->
+          <div class="layers-search-wrapper" style="position: relative; margin-bottom: 8px;">
+            <svg class="layers-search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none;">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="layers-search-input" type="text" class="form-input" placeholder="Search layers by name..." style="padding-left: 28px; padding-right: 26px; height: 28px; font-size: 11px; width: 100%;">
+            <button id="btn-clear-layers-search" class="layers-search-clear hidden" title="Clear search" style="position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 2px; line-height: 1; font-size: 14px;">&times;</button>
+          </div>
+
+          <!-- Layers Action Toolbar -->
+          <div class="layers-toolbar" style="display: flex; gap: 6px; margin-bottom: 8px;">
+            <button id="btn-bulk-link" class="btn btn-secondary" style="flex: 1; height: 26px; font-size: 11px; padding: 0 6px; border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;" title="Bulk Link / URL Allocator">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              Bulk Link
+            </button>
+            <button id="btn-merge-selected" class="btn btn-secondary" style="height: 26px; font-size: 11px; padding: 0 6px;" disabled title="Select 2 or more areas to merge into a unified boundary">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>
+              Merge
+            </button>
+            <button id="btn-qc-run-layers" class="btn btn-secondary" style="height: 26px; font-size: 11px; padding: 0 6px;" title="Check all regions for topological issues">
+              QC
+            </button>
+          </div>
+          <div id="layers-empty-msg" class="empty-state" style="height: 180px;">
+            <p id="layers-empty-text">No regions defined yet.</p>
+          </div>
+          <div id="layers-list" class="layers-container"></div>
+        </div>
+      </div>
+    </aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <!-- Footer Status Bar -->
+    <footer id="app-footer">
+      <div class="status-left">
+        <div class="status-item">
+          <span class="status-dot"></span>
+          <span>Editor Ready</span>
+        </div>
+        <div class="status-item" id="status-dims">Image: 1000 × 650 px</div>
+        <div class="status-item" id="status-areas">Areas: 0</div>
+      </div>
+
+      <div class="status-right">
+        <div class="status-item" id="status-coords">X: 0, Y: 0</div>
+        <div class="status-item" id="status-zoom">100%</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Hidden File Inputs -->
+  <input type="file" id="file-input-image" accept="image/png,image/jpeg,image/webp,image/jpg" style="display: none;">
+  <input type="file" id="file-input-project" accept=".json,application/json" style="display: none;">
+  <input type="file" id="file-input-html" accept=".html,.htm" style="display: none;">
+
+  <!-- Preview Modal -->
+  <div id="preview-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Interactive Map Preview</h3>
+        <button class="modal-close" title="Close Preview">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top: 0; color: var(--text-secondary); font-size: 13px;">
+          Test your clickable HTML map below. Hover over defined areas to see tooltips and click to test target links.
+        </p>
+        <div class="preview-canvas-container"></div>
+      </div>
+      <div class="preview-tooltip"></div>
+    </div>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="export-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Export Image Map</h3>
+        <button class="modal-close" title="Close Export">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="export-tabs">
+          <button class="tab-btn active" data-tab="html">HTML &lt;map&gt; Code</button>
+          <button class="tab-btn" data-tab="svg">SVG Vector Code</button>
+          <button class="tab-btn" data-tab="json">Project JSON</button>
+        </div>
+
+        <textarea id="export-html-code" class="code-view" readonly></textarea>
+        <textarea id="export-svg-code" class="code-view hidden" readonly></textarea>
+        <textarea id="export-json-code" class="code-view hidden" readonly></textarea>
+
+        <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <label class="checkbox-label">
+              <input type="checkbox" id="export-verified-only">
+              <span>Export only verified areas</span>
+            </label>
+            <span style="color: var(--text-muted); font-size: 11px;">Standard W3C HTML5 & SVG compliant syntax</span>
+          </div>
+          <label class="checkbox-label" id="label-export-embed-base64">
+            <input type="checkbox" id="export-embed-base64" checked>
+            <span>Embed image directly as Base64 (Self-contained offline HTML package)</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-copy-export" class="btn">Copy to Clipboard</button>
+        <button id="btn-download-export" class="btn btn-primary">Download File</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import HTML Modal -->
+  <div id="import-modal" class="modal-overlay hidden">
+    <div class="modal-content" style="max-width: 650px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Import HTML Image Map</h3>
+        <button class="modal-close" title="Close Import">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top: 0; color: var(--text-secondary); font-size: 13px;">
+          Paste standard HTML containing <code>&lt;map&gt;</code> and <code>&lt;area&gt;</code> tags below, or choose an HTML file from your computer.
+        </p>
+        <textarea id="import-html-input" class="code-view" style="height: 200px;" placeholder="<map name='example'>
+  <area shape='rect' coords='20,20,100,100' href='https://example.com' alt='Box'>
+</map>"></textarea>
+      </div>
+      <div class="modal-footer" style="justify-content: space-between;">
+        <button id="btn-import-browse-file" class="btn">Load .html File</button>
+        <div style="display: flex; gap: 8px;">
+          <button id="btn-cancel-import" class="btn">Cancel</button>
+          <button id="btn-execute-import" class="btn btn-primary">Parse & Import</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quality Control Issues Modal -->
+  <div id="modal-qc" class="modal-overlay hidden">
+    <div class="modal-content" style="max-width: 620px;">
+      <div class="modal-header">
+        <h3 class="modal-title">🛡️ Topology & Quality Control Report</h3>
+        <button class="modal-close" id="btn-close-qc" title="Close QC Modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="qc-summary-bar" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-radius: 6px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color); margin-bottom: 12px;">
+          <div>
+            <span id="qc-status-text" style="font-weight: 600;">Topology Check Complete</span>
+            <div id="qc-status-sub" style="font-size: 12px; color: var(--text-secondary);">Scanning polygons for crossings, slivers, and overlaps...</div>
+          </div>
+          <button id="btn-auto-repair-all" class="btn btn-primary hidden" style="font-size: 11px; height: 30px;">Repair All Crossing Polygons</button>
+        </div>
+        <div id="qc-issues-list" style="max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-recheck-qc" class="btn">Re-scan</button>
+        <button id="btn-dismiss-qc" class="btn btn-primary">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quality Control Modal -->
+  <div id="modal-qc" class="modal-overlay hidden">
+    <div class="modal-content" style="max-width: 580px;">
+      <div class="modal-header">
+        <h3 class="modal-title">🛡️ Topology & Quality Control</h3>
+        <button class="modal-close" id="btn-close-qc" title="Close QC Modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="text-align:center; margin-bottom: 14px;">
+          <div id="qc-status-text" style="font-size: 18px; font-weight: 700; margin-bottom: 4px;">Scanning…</div>
+          <div id="qc-status-sub" style="font-size: 12px; color: var(--text-secondary);">Checking all regions for topology issues…</div>
+        </div>
+        <div id="qc-issues-list" style="max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;">
+          <!-- issue cards inserted by JS -->
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: flex-end; gap: 8px;">
+        <button id="btn-auto-repair-all" class="btn btn-primary hidden">🔧 Auto-Repair All Crossings</button>
+        <button id="btn-recheck-qc" class="btn btn-secondary">Re-Scan</button>
+        <button id="btn-dismiss-qc" class="btn">Dismiss</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Batch Processing Modal -->
+  <div id="modal-batch" class="modal-overlay hidden">
+    <div class="modal-content" style="max-width: 720px;">
+      <div class="modal-header">
+        <h3 class="modal-title">⚡ Multi-Map Batch Processing</h3>
+        <button class="modal-close" id="btn-close-batch" title="Close Batch Modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top: 0; color: var(--text-secondary); font-size: 13px;">
+          Upload multiple map images or batch process workspace samples to run AI boundary detection in an automated queue.
+        </p>
+        <div style="display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;">
+          <input type="file" id="batch-file-input" multiple accept="image/*" style="display: none;">
+          <button id="btn-batch-add-files" class="btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Select Maps from Disk
+          </button>
+          <button id="btn-batch-add-all-samples" class="btn btn-secondary">
+            Load All Sample Maps
+          </button>
+          <button id="btn-batch-run" class="btn btn-primary" style="margin-left: auto;" disabled>
+            Start Batch AI Detection
+          </button>
+        </div>
+
+        <div id="batch-queue-container" style="max-height: 250px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 6px; background: rgba(0,0,0,0.2);">
+          <div id="batch-empty-msg" class="empty-state" style="padding: 24px;">
+            <p>No maps added to batch queue yet.</p>
+          </div>
+          <table id="batch-table" class="hidden" style="width: 100%; border-collapse: collapse; font-size: 12px;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--border-color); text-align: left; color: var(--text-secondary);">
+                <th style="padding: 8px 12px;">Map Name</th>
+                <th style="padding: 8px 12px;">Profile</th>
+                <th style="padding: 8px 12px;">Regions Detected</th>
+                <th style="padding: 8px 12px;">Status</th>
+              </tr>
+            </thead>
+            <tbody id="batch-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: space-between;">
+        <span id="batch-footer-info" style="font-size: 11px; color: var(--text-muted);">Queue: 0 maps</span>
+        <div style="display: flex; gap: 8px;">
+          <button id="btn-batch-download-combined" class="btn btn-success hidden">Download Combined Export (.json)</button>
+          <button id="btn-batch-close-bottom" class="btn">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Version History & Checkpoints Modal -->
+  <div id="modal-history" class="modal-overlay hidden">
+    <div class="modal-content" style="max-width: 720px;">
+      <div class="modal-header">
+        <h3 class="modal-title">⏱️ Revision History & Checkpoints</h3>
+        <button class="modal-close" id="btn-close-history" title="Close History Modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Save Checkpoint Bar -->
+        <div style="background: var(--bg-surface); padding: 12px; border-radius: 6px; border: 1px solid var(--border-color); margin-bottom: 14px;">
+          <div style="font-weight: 600; font-size: 12px; margin-bottom: 8px; color: var(--text-primary);">Save Workspace State as Checkpoint</div>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="input-checkpoint-name" class="form-input" placeholder="Checkpoint Name (e.g. Pre-Review Revision)" style="height: 32px; font-size: 12px; flex: 1;">
+            <input type="text" id="input-checkpoint-desc" class="form-input" placeholder="Notes / Description" style="height: 32px; font-size: 12px; flex: 1.2;">
+            <button id="btn-save-checkpoint" class="btn btn-primary" style="height: 32px; font-size: 12px; white-space: nowrap;">Save Version</button>
+          </div>
+        </div>
+
+        <!-- Timeline & Diff Grid -->
+        <div style="display: grid; grid-template-columns: 1.1fr 1fr; gap: 12px; max-height: 300px; min-height: 220px;">
+          <!-- Checkpoints Timeline -->
+          <div style="border: 1px solid var(--border-color); border-radius: 6px; overflow-y: auto; background: rgba(0,0,0,0.2); padding: 8px; display: flex; flex-direction: column; gap: 6px;" id="history-timeline-list">
+            <!-- Timeline items inserted by JS -->
+          </div>
+
+          <!-- Diff Inspection Panel -->
+          <div style="border: 1px solid var(--border-color); border-radius: 6px; overflow-y: auto; background: rgba(0,0,0,0.2); padding: 12px; display: flex; flex-direction: column;" id="history-diff-panel">
+            <div style="font-size: 12px; font-weight: 600; margin-bottom: 6px; color: var(--text-secondary); border-bottom: 1px solid var(--border-color); padding-bottom: 4px;">
+              Diff vs Current Workspace
+            </div>
+            <div id="diff-content" style="font-size: 11px; color: var(--text-muted); flex: 1;">
+              Select a checkpoint from the timeline to inspect changes against the current workspace.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: space-between;">
+        <span id="history-footer-info" style="font-size: 11px; color: var(--text-muted);">0 checkpoints recorded</span>
+        <div style="display: flex; gap: 8px;">
+          <button id="btn-restore-selected-checkpoint" class="btn btn-primary hidden">Restore This Version</button>
+          <button id="btn-close-history-bottom" class="btn">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk Link / URL Allocator Modal -->
+  <div id="modal-bulk-link" class="modal-overlay hidden">
+    <div class="modal-content" style="max-width: 800px; max-height: 90vh; display: flex; flex-direction: column;">
+      <div class="modal-header">
+        <h3 class="modal-title" style="display: flex; align-items: center; gap: 8px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          Bulk Link / URL Allocator
+        </h3>
+        <button class="modal-close" id="btn-close-bulk-link" title="Close Modal">&times;</button>
+      </div>
+
+      <div class="modal-body" style="overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px;">
+        <!-- Input Options Section -->
+        <div style="background: var(--bg-surface); padding: 14px; border-radius: 6px; border: 1px solid var(--border-color);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <label class="form-label" style="margin: 0; font-weight: 600; color: var(--text-primary);">
+              Paste URLs or CSV Data
+            </label>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <label for="input-bulk-link-file" class="btn btn-secondary" style="height: 26px; font-size: 11px; padding: 0 10px; cursor: pointer;">
+                📁 Upload CSV / TXT
+              </label>
+              <input type="file" id="input-bulk-link-file" accept=".csv,.txt,.tsv" style="display: none;">
+              <button id="btn-bulk-link-sample" class="btn btn-secondary" style="height: 26px; font-size: 11px; padding: 0 8px;" title="Insert Sample Wikipedia URLs">
+                Insert Sample
+              </button>
+            </div>
+          </div>
+          <p style="font-size: 11px; color: var(--text-muted); margin: 0 0 8px 0;">
+            Accepts one URL per line (matches using URL slug like <code>/wiki/Gulbarga</code>) or CSV format (<code>Name,URL</code> or <code>URL,Name</code>).
+          </p>
+          <textarea id="textarea-bulk-links" class="form-textarea" rows="5" placeholder="https://en.wikipedia.org/wiki/Gulbarga&#10;https://en.wikipedia.org/wiki/Bidar&#10;https://en.wikipedia.org/wiki/Mysore&#10;-- OR CSV format: --&#10;Gulbarga,https://en.wikipedia.org/wiki/Gulbarga&#10;Bidar,https://en.wikipedia.org/wiki/Bidar" style="font-family: monospace; font-size: 12px; resize: vertical;"></textarea>
+
+          <div style="display: flex; justify-content: flex-end; margin-top: 8px; gap: 8px;">
+            <button id="btn-bulk-link-clear-input" class="btn" style="height: 28px; font-size: 11px;">Clear</button>
+            <button id="btn-bulk-link-preview" class="btn btn-primary" style="height: 28px; font-size: 11px; background: #0284c7; border-color: #0369a1;">
+              ⚡ Match & Preview
+            </button>
+          </div>
+        </div>
+
+        <!-- Metrics & Warnings Bar (Hidden until preview generated) -->
+        <div id="bulk-link-stats" class="hidden" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
+          <div class="stat-card" style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 12px; text-align: center;">
+            <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase;">Total Input</div>
+            <div id="bulk-stat-total" style="font-size: 18px; font-weight: 700; color: var(--text-primary);">0</div>
+          </div>
+          <div class="stat-card" style="background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); border-radius: 6px; padding: 8px 12px; text-align: center;">
+            <div style="font-size: 10px; color: #4ade80; text-transform: uppercase;">Matched Regions</div>
+            <div id="bulk-stat-matched" style="font-size: 18px; font-weight: 700; color: #4ade80;">0</div>
+          </div>
+          <div class="stat-card" id="card-stat-unmatched" style="background: rgba(234, 179, 8, 0.1); border: 1px solid rgba(234, 179, 8, 0.3); border-radius: 6px; padding: 8px 12px; text-align: center;">
+            <div style="font-size: 10px; color: #facc15; text-transform: uppercase;">Unmatched Links</div>
+            <div id="bulk-stat-unmatched" style="font-size: 18px; font-weight: 700; color: #facc15;">0</div>
+          </div>
+          <div class="stat-card" id="card-stat-duplicates" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 6px; padding: 8px 12px; text-align: center;">
+            <div style="font-size: 10px; color: #f87171; text-transform: uppercase;">Duplicates</div>
+            <div id="bulk-stat-duplicates" style="font-size: 18px; font-weight: 700; color: #f87171;">0</div>
+          </div>
+        </div>
+
+        <!-- Warning Alerts Box (Hidden if 0 warnings) -->
+        <div id="bulk-link-warnings-box" class="hidden" style="background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 6px; padding: 10px 14px; font-size: 11px; color: #fca5a5;">
+          <div style="font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
+            <span>⚠️ Allocation Warnings Detected</span>
+          </div>
+          <ul id="bulk-link-warnings-list" style="margin: 0; padding-left: 18px; line-height: 1.5;"></ul>
+        </div>
+
+        <!-- Interactive Preview Diff Table -->
+        <div id="bulk-link-preview-container" class="hidden" style="border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; background: rgba(0,0,0,0.2);">
+          <div style="padding: 8px 12px; background: var(--bg-surface-elevated); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 12px; font-weight: 600; color: var(--text-primary);">Allocation Preview</span>
+            <span id="bulk-preview-count-label" style="font-size: 11px; color: var(--text-muted);">0 ready to update</span>
+          </div>
+          <div style="max-height: 240px; overflow-y: auto;">
+            <table id="bulk-preview-table" style="width: 100%; border-collapse: collapse; font-size: 11px;">
+              <thead>
+                <tr style="border-bottom: 1px solid var(--border-color); background: rgba(0,0,0,0.3); text-align: left; color: var(--text-secondary);">
+                  <th style="padding: 6px 10px;">Region</th>
+                  <th style="padding: 6px 10px;">Match Strategy</th>
+                  <th style="padding: 6px 10px;">Target URL (Diff)</th>
+                  <th style="padding: 6px 10px;">Status</th>
+                </tr>
+              </thead>
+              <tbody id="bulk-preview-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="justify-content: space-between;">
+        <span style="font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 4px;">
+          <span>💡 Full Undo supported: press</span> <kbd style="background: rgba(255,255,255,0.1); padding: 1px 4px; border-radius: 3px; font-size: 10px;">Ctrl+Z</kbd> <span>after applying to revert.</span>
+        </span>
+        <div style="display: flex; gap: 8px;">
+          <button id="btn-close-bulk-link-bottom" class="btn">Cancel</button>
+          <button id="btn-apply-bulk-links" class="btn btn-success" disabled>
+            ✓ Apply Links to Polygons
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

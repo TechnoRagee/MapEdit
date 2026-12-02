@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.git/
+scratch/
+Documents/
+verification_results/
+tests/
+exports/
+css/
+js/
+Map/
+projects/
+projects_storage/
+index.html
+start_backend.bat
+test.txt
+netlify.toml

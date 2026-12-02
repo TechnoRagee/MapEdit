@@ -1,0 +1,41 @@
+{
+  "version": "1.0",
+  "generator": "AI Image Map Editor",
+  "project": {
+    "id": "proj_sample_campus",
+    "name": "Sample Campus Map",
+    "image": {
+      "name": "demo-campus-map.png",
+      "width": 1000,
+      "height": 650
+    },
+    "areas": [
+      {
+        "id": "area_admin",
+        "name": "Main Administration Building",
+        "type": "rect",
+        "rect": { "x1": 80, "y1": 160, "x2": 340, "y2": 340 },
+        "href": "https://example.com/admin",
+        "alt": "Administration Building",
+        "title": "Campus Administration & Admissions",
+        "target": "_blank",
+        "verified": true,
+        "source": "manual",
+        "confidence": 1.0
+      },
+      {
+        "id": "area_auditorium",
+        "name": "Auditorium Complex",
+        "type": "circle",
+        "circle": { "cx": 800, "cy": 250, "r": 90 },
+        "href": "https://example.com/auditorium",
+        "alt": "Auditorium",
+        "title": "Grand Hall & Events Venue",
+        "target": "_blank",
+        "verified": true,
+        "source": "manual",
+        "confidence": 1.0
+      }
+    ]
+  }
+}

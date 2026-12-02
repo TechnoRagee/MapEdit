@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pydantic
+numpy
+pillow
+opencv-python-headless
+torchvision
+easyocr
