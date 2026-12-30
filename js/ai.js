@@ -132,7 +132,7 @@ export class AiService {
   /**
    * AI Detect All Regions on current image
    */
-  async detectRegions(imageFileName, imageData, minConfidence = 0.70, width = 1000, height = 700) {
+  async detectRegions(imageFileName, imageData, minConfidence = 0.70, width = 1000, height = 700, options = {}) {
     if (!this.isOnline) {
       await this.checkHealth();
     }
@@ -150,6 +150,10 @@ export class AiService {
         image_data: imageData || null,
         min_confidence: minConfidence
       };
+      if (typeof options.sensitivity === 'number') payload.sensitivity = options.sensitivity;
+      if (typeof options.detailLevel === 'number') payload.detail_level = options.detailLevel;
+      if (typeof options.minAreaRatio === 'number') payload.min_area_ratio = options.minAreaRatio;
+      if (typeof options.filterBackground === 'boolean') payload.filter_background = options.filterBackground;
 
       const res = await fetch(`${this.baseUrl}/api/detect-regions`, {
         method: 'POST',
@@ -179,7 +183,7 @@ export class AiService {
   /**
    * AI-Assisted Point Segmentation (Magic Wand)
    */
-  async segmentPoint(imageFileName, imageData, x, y) {
+  async segmentPoint(imageFileName, imageData, x, y, options = {}) {
     if (!this.isOnline) {
       await this.checkHealth();
     }
@@ -193,6 +197,8 @@ export class AiService {
         x: Math.round(x),
         y: Math.round(y)
       };
+      if (typeof options.sensitivity === 'number') payload.sensitivity = options.sensitivity;
+      if (typeof options.detailLevel === 'number') payload.detail_level = options.detailLevel;
 
       const res = await fetch(`${this.baseUrl}/api/segment-point`, {
         method: 'POST',

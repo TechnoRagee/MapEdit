@@ -55,12 +55,17 @@ class DetectRequest(BaseModel):
     min_area_ratio: Optional[float] = None
     canny_low: Optional[int] = None
     canny_high: Optional[int] = None
+    sensitivity: Optional[float] = None
+    detail_level: Optional[float] = None
+    filter_background: Optional[bool] = True
 
 class PointPromptRequest(BaseModel):
     image_path: Optional[str] = None
     image_data: Optional[str] = None
     x: int
     y: int
+    sensitivity: Optional[float] = None
+    detail_level: Optional[float] = None
 
 class BatchDetectRequest(BaseModel):
     maps: List[DetectRequest]
@@ -153,6 +158,9 @@ def detect_regions(req: DetectRequest):
         min_area_ratio=req.min_area_ratio,
         canny_low=req.canny_low,
         canny_high=req.canny_high,
+        sensitivity=req.sensitivity,
+        detail_level=req.detail_level,
+        filter_background=True if req.filter_background is None else req.filter_background,
         return_profile=True
     )
 
@@ -187,6 +195,9 @@ def batch_detect(req: BatchDetectRequest):
                 min_area_ratio=item.min_area_ratio,
                 canny_low=item.canny_low,
                 canny_high=item.canny_high,
+                sensitivity=item.sensitivity,
+                detail_level=item.detail_level,
+                filter_background=True if item.filter_background is None else item.filter_background,
                 return_profile=True
             )
             min_conf = item.min_confidence or 0.70
@@ -225,7 +236,13 @@ def segment_point(req: PointPromptRequest):
     img = load_cv_image(req.image_path, req.image_data)
     h, w = img.shape[:2]
 
-    result = segment_at_point(img, req.x, req.y)
+    result = segment_at_point(
+        img,
+        req.x,
+        req.y,
+        sensitivity=req.sensitivity,
+        detail_level=req.detail_level,
+    )
 
     if not result:
         # Generate bounding region around click point as fallback

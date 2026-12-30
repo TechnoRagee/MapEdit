@@ -53,10 +53,15 @@
 
         <div class="divider"></div>
 
-        <button id="btn-ai-detect" class="btn" title="AI Automatic Region Detection" style="background: linear-gradient(135deg, #6366f1, #a855f7); border-color: #7c3aed; color: #ffffff; font-weight: 600;">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
-          <span class="btn-text">AI Detect</span>
-        </button>
+        <div class="ai-detect-group" style="display:inline-flex; align-items:center; gap:2px;">
+          <button id="btn-ai-detect" class="btn" title="AI Automatic Region Detection" style="background: linear-gradient(135deg, #6366f1, #a855f7); border-color: #7c3aed; color: #ffffff; font-weight: 600; border-top-right-radius: 0; border-bottom-right-radius: 0;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            <span class="btn-text">AI Detect</span>
+          </button>
+          <button id="btn-ai-settings" class="btn btn-icon" title="AI Detection Sensitivity &amp; Boundary Settings" style="background: #5b21b6; border-color: #7c3aed; color: #e9d5ff; border-top-left-radius: 0; border-bottom-left-radius: 0; width: 28px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          </button>
+        </div>
 
         <div class="divider"></div>
 
@@ -88,23 +93,6 @@
         <button id="btn-history" class="btn" title="Version History & Checkpoints">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           <span class="btn-text">History</span> <span id="history-badge" class="badge-count hidden" style="background: #3b82f6; margin-left: 4px;">0</span>
-        </button>
-
-        <button id="btn-header-bulk-link" class="btn" title="Bulk Link / URL Allocator" style="border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-          <span class="btn-text">Bulk Link</span>
-        </button>
-
-        <div class="divider"></div>
-
-        <button id="btn-preview" class="btn" title="Test Clickable Image Map">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-          <span class="btn-text">Preview</span>
-        </button>
-
-        <button id="btn-export" class="btn btn-success" title="Export HTML, SVG & JSON">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span class="btn-text">Export</span>
         </button>
 
         <button id="btn-toggle-sidebar" class="btn btn-icon sidebar-toggle-btn" title="Toggle Properties & Layers (P)">
@@ -148,6 +136,69 @@
 
     <!-- Workspace & Canvas -->
     <main id="workspace">
+      <!-- AI Detect Sensitivity & Boundary Tuning Popover -->
+      <div id="ai-settings-popover" class="ai-settings-popover hidden" role="dialog" aria-label="AI Detection Settings">
+        <div class="ai-settings-header">
+          <span>⚙️ AI Detection Tuning</span>
+          <button id="btn-close-ai-settings" type="button" class="ai-settings-close" title="Close">&times;</button>
+        </div>
+        <div class="ai-settings-body">
+          <div class="ai-setting-row">
+            <div class="ai-setting-label">
+              <span>Edge Sensitivity</span>
+              <span id="ai-val-sensitivity" class="ai-setting-val">Balanced (50%)</span>
+            </div>
+            <input id="ai-opt-sensitivity" type="range" min="0.10" max="1.00" step="0.05" value="0.50">
+            <small>Higher catches faint pastel borders; lower reduces noisy lines.</small>
+          </div>
+
+          <div class="ai-setting-row">
+            <div class="ai-setting-label">
+              <span>Boundary Detail</span>
+              <span id="ai-val-detail" class="ai-setting-val">Balanced (50%)</span>
+            </div>
+            <input id="ai-opt-detail" type="range" min="0.00" max="1.00" step="0.10" value="0.50">
+            <small>Higher adds tighter vertices; lower smooths jagged edges.</small>
+          </div>
+
+          <div class="ai-setting-row">
+            <div class="ai-setting-label">
+              <span>Minimum Region Size</span>
+            </div>
+            <select id="ai-opt-min-size" class="form-select" style="height: 28px; padding: 2px 8px; font-size: 11px;">
+              <option value="0.0003">Tiny Districts (0.03%)</option>
+              <option value="0.0008" selected>Small Regions (0.08% — Default)</option>
+              <option value="0.0025">Medium Regions (0.25%)</option>
+              <option value="0.0075">Large Regions Only (0.75%)</option>
+            </select>
+          </div>
+
+          <div class="ai-setting-row">
+            <div class="ai-setting-label">
+              <span>Confidence Filter</span>
+              <span id="ai-val-confidence" class="ai-setting-val">0.65</span>
+            </div>
+            <input id="ai-opt-confidence" type="range" min="0.50" max="0.95" step="0.05" value="0.65">
+          </div>
+
+          <label class="checkbox-label" style="margin-top: 2px; font-size: 11px;">
+            <input id="ai-opt-filter-bg" type="checkbox" checked>
+            <span>Filter outer ocean / canvas borders</span>
+          </label>
+
+          <label class="checkbox-label" style="margin-top: 2px; font-size: 11px;">
+            <input id="ai-opt-replace-unverified" type="checkbox" checked>
+            <span>Replace previous unverified AI regions</span>
+          </label>
+        </div>
+        <div class="ai-settings-footer">
+          <button id="btn-ai-reset-settings" type="button" class="btn" style="height: 28px; font-size: 11px;">Reset</button>
+          <button id="btn-ai-run-tuned" type="button" class="btn btn-primary" style="height: 28px; font-size: 11px; background: linear-gradient(135deg, #6366f1, #a855f7); border-color: #7c3aed;">
+            Run AI Detect
+          </button>
+        </div>
+      </div>
+
       <!-- AI Candidate Review Banner -->
       <div id="ai-review-banner" class="ai-banner hidden">
         <div class="ai-banner-content">
@@ -176,6 +227,22 @@
 
     <!-- Sidebar Panel: Properties & Layers -->
     <aside id="properties-panel">
+      <!-- Always-Visible Quick Actions Bar -->
+      <div id="sidebar-quick-actions" class="sidebar-quick-actions" aria-label="Quick Actions">
+        <button id="btn-quick-bulk-link" type="button" class="btn quick-action-btn quick-action-link" title="Bulk Link / URL Allocator">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>Bulk Link</span>
+        </button>
+        <button id="btn-quick-preview" type="button" class="btn quick-action-btn quick-action-preview" title="Test Clickable Image Map">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Preview</span>
+        </button>
+        <button id="btn-quick-export" type="button" class="btn quick-action-btn quick-action-export" title="Export HTML, SVG &amp; JSON">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Export</span>
+        </button>
+      </div>
+
       <div class="panel-tab-bar">
         <button id="tab-btn-props" class="panel-tab-btn active">Properties</button>
         <button id="tab-btn-layers" class="panel-tab-btn">Layers <span id="layers-badge" class="badge-count">0</span></button>

@@ -968,22 +968,166 @@
   scrollbar-width: none;
   -ms-overflow-style: none;
   padding: 4px 0;
-  max-width: 100%;
 }
 
 .header-actions::-webkit-scrollbar {
   display: none;
 }
 
+/* Always-Visible Quick Actions Bar in Right Sidebar */
+.sidebar-quick-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 8px 10px;
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.95), rgba(20, 29, 47, 0.95));
+  border-bottom: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.quick-action-btn {
+  height: 32px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  gap: 4px;
+}
+
+.quick-action-link {
+  background: rgba(14, 165, 233, 0.14);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #38bdf8;
+}
+
+.quick-action-link:hover:not(:disabled) {
+  background: rgba(14, 165, 233, 0.25);
+  border-color: #38bdf8;
+}
+
+.quick-action-preview {
+  background: rgba(99, 102, 241, 0.16);
+  border-color: rgba(129, 140, 248, 0.5);
+  color: #c7d2fe;
+}
+
+.quick-action-preview:hover:not(:disabled) {
+  background: rgba(99, 102, 241, 0.28);
+  border-color: #818cf8;
+}
+
+.quick-action-export {
+  background: #065f46;
+  border-color: var(--success);
+  color: #a7f3d0;
+}
+
+.quick-action-export:hover:not(:disabled) {
+  background: #047857;
+}
+
+/* AI Detect Sensitivity & Boundary Tuning Popover */
+.ai-settings-popover {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(330px, 92vw);
+  background: rgba(15, 23, 42, 0.97);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(139, 92, 246, 0.45);
+  border-radius: 10px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+  z-index: 40;
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+.ai-settings-popover.hidden {
+  display: none !important;
+}
+
+.ai-settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  background: rgba(124, 58, 237, 0.16);
+  border-bottom: 1px solid rgba(139, 92, 246, 0.25);
+  font-size: 12px;
+  font-weight: 700;
+  color: #e9d5ff;
+}
+
+.ai-settings-close {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ai-settings-close:hover {
+  color: #ffffff;
+}
+
+.ai-settings-body {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ai-setting-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ai-setting-row input[type="range"] {
+  width: 100%;
+  accent-color: #a855f7;
+  cursor: pointer;
+}
+
+.ai-setting-row small {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.ai-setting-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.ai-setting-val {
+  color: #c084fc;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.ai-settings-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.25);
+  border-top: 1px solid var(--border-color);
+}
+
 /* --------------------------------------------------------------------------
-   Breakpoint: Small Desktop & Laptops (max-width: 1200px)
+   Breakpoint: Standard Desktop & Laptops (max-width: 1580px)
+   Keep top header completely clean with zero overlap at 1366px/1536px
    -------------------------------------------------------------------------- */
-@media (max-width: 1200px) {
+@media (max-width: 1580px) {
   .brand-badge {
     display: none;
   }
 
-  /* Hide verbose text labels on utility buttons */
   #btn-new .btn-text,
   #btn-open-project .btn-text,
   #btn-import-html .btn-text,
@@ -993,9 +1137,27 @@
     display: none;
   }
 
-  .header-actions .btn {
-    padding: 0 8px;
+  .header-actions {
     gap: 4px;
+  }
+
+  .header-actions .divider {
+    margin: 0 1px;
+  }
+
+  .header-actions .btn {
+    padding: 0 7px;
+    gap: 4px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Breakpoint: Small Desktop & Laptops (max-width: 1280px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1280px) {
+  #btn-load-karnataka .btn-text,
+  #btn-load-kerala .btn-text {
+    display: none;
   }
 }
 
@@ -1028,13 +1190,10 @@
     color: #38bdf8;
   }
 
-  /* Hide secondary button texts to save space */
+  /* Hide secondary button texts to save space — keep Bulk Link, Preview, Export visible */
   #btn-load-karnataka .btn-text,
   #btn-load-kerala .btn-text,
-  #btn-upload-image .btn-text,
-  #btn-zoom-fit .btn-text,
-  #btn-zoom-100 .btn-text,
-  #btn-header-bulk-link .btn-text {
+  #btn-upload-image .btn-text {
     display: none;
   }
 
@@ -1090,14 +1249,9 @@
     flex-shrink: 0;
   }
 
-  /* Show text only on primary call to actions */
-  #btn-ai-detect .btn-text,
-  #btn-export .btn-text {
+  /* Show text only on primary call to action */
+  #btn-ai-detect .btn-text {
     display: inline;
-  }
-
-  #btn-preview .btn-text {
-    display: none;
   }
 
   /* Left Toolbar: Compact for Mobile */
@@ -1267,10 +1421,6 @@
 
   #btn-ai-detect .btn-text {
     display: none;
-  }
-
-  #btn-export .btn-text {
-    display: inline;
   }
 }
 

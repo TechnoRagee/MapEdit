@@ -102,8 +102,8 @@ class App {
     this.btnClearLayersSearch = document.getElementById('btn-clear-layers-search');
     this.layersCounterInfo = document.getElementById('layers-counter-info');
     this.btnBulkLink = document.getElementById('btn-bulk-link');
-    this.btnHeaderBulkLink = document.getElementById('btn-header-bulk-link');
     this.btnPropBulkLink = document.getElementById('btn-prop-bulk-link');
+    this.btnQuickBulkLink = document.getElementById('btn-quick-bulk-link');
     this.layerSearchQuery = '';
 
     // AI Detection Elements
@@ -233,15 +233,9 @@ class App {
       this.updateStatusZoom();
     });
 
-    // Preview
-    document.getElementById('btn-preview').addEventListener('click', () => {
-      this.previewModal.show();
-    });
-
-    // Export
-    document.getElementById('btn-export').addEventListener('click', () => {
-      this.showExportModal();
-    });
+    // Preview & Export (Quick Actions Bar)
+    document.getElementById('btn-quick-preview')?.addEventListener('click', () => this.previewModal.show());
+    document.getElementById('btn-quick-export')?.addEventListener('click', () => this.showExportModal());
 
     this.initExportModalEvents();
 
@@ -831,10 +825,11 @@ class App {
   initAiFeatures() {
     const updateAiReviewBanner = () => {
       const unverified = (this.project.areas || []).filter(a => a.verified === false);
+      const labeledCount = unverified.filter(a => a.name && a.name.trim()).length;
       if (unverified.length > 0) {
         this.aiReviewBanner?.classList.remove('hidden');
         if (this.aiBannerText) {
-          this.aiBannerText.textContent = `${unverified.length} AI Candidate${unverified.length > 1 ? 's' : ''} Detected (Review Required)`;
+          this.aiBannerText.textContent = `${unverified.length} AI Region${unverified.length > 1 ? 's' : ''} Pending Review (${labeledCount} labeled)`;
         }
       } else {
         this.aiReviewBanner?.classList.add('hidden');
@@ -846,6 +841,72 @@ class App {
     // Auto-update banner whenever project areas change
     this.project.on('change', updateAiReviewBanner);
     this.project.on('image-loaded', updateAiReviewBanner);
+
+    // AI Detect Sensitivity & Boundary Controls
+    this.btnAiSettings = document.getElementById('btn-ai-settings');
+    this.aiSettingsPopover = document.getElementById('ai-settings-popover');
+    const optSensitivity = document.getElementById('ai-opt-sensitivity');
+    const optDetail = document.getElementById('ai-opt-detail');
+    const optMinSize = document.getElementById('ai-opt-min-size');
+    const optConfidence = document.getElementById('ai-opt-confidence');
+    const optFilterBg = document.getElementById('ai-opt-filter-bg');
+    const optReplaceUnverified = document.getElementById('ai-opt-replace-unverified');
+    const valSensitivity = document.getElementById('ai-val-sensitivity');
+    const valDetail = document.getElementById('ai-val-detail');
+    const valConfidence = document.getElementById('ai-val-confidence');
+
+    const getAiDetectOptions = () => ({
+      sensitivity: parseFloat(optSensitivity?.value || '0.50'),
+      detailLevel: parseFloat(optDetail?.value || '0.50'),
+      minAreaRatio: parseFloat(optMinSize?.value || '0.0008'),
+      minConfidence: parseFloat(optConfidence?.value || '0.65'),
+      filterBackground: optFilterBg ? optFilterBg.checked : true,
+      replaceUnverified: optReplaceUnverified ? optReplaceUnverified.checked : true
+    });
+
+    const syncAiSettingLabels = () => {
+      const s = parseFloat(optSensitivity?.value || '0.50');
+      const d = parseFloat(optDetail?.value || '0.50');
+      const c = parseFloat(optConfidence?.value || '0.65');
+      if (valSensitivity) {
+        const tag = s >= 0.75 ? 'High' : (s <= 0.30 ? 'Low' : 'Balanced');
+        valSensitivity.textContent = `${tag} (${Math.round(s * 100)}%)`;
+      }
+      if (valDetail) {
+        const tag = d >= 0.75 ? 'Detailed' : (d <= 0.25 ? 'Smooth' : 'Balanced');
+        valDetail.textContent = `${tag} (${Math.round(d * 100)}%)`;
+      }
+      if (valConfidence) valConfidence.textContent = c.toFixed(2);
+    };
+
+    optSensitivity?.addEventListener('input', syncAiSettingLabels);
+    optDetail?.addEventListener('input', syncAiSettingLabels);
+    optConfidence?.addEventListener('input', syncAiSettingLabels);
+    syncAiSettingLabels();
+
+    this.btnAiSettings?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.aiSettingsPopover?.classList.toggle('hidden');
+    });
+
+    document.getElementById('btn-close-ai-settings')?.addEventListener('click', () => {
+      this.aiSettingsPopover?.classList.add('hidden');
+    });
+
+    document.getElementById('btn-ai-reset-settings')?.addEventListener('click', () => {
+      if (optSensitivity) optSensitivity.value = '0.50';
+      if (optDetail) optDetail.value = '0.50';
+      if (optMinSize) optMinSize.value = '0.0008';
+      if (optConfidence) optConfidence.value = '0.65';
+      if (optFilterBg) optFilterBg.checked = true;
+      if (optReplaceUnverified) optReplaceUnverified.checked = true;
+      syncAiSettingLabels();
+    });
+
+    document.getElementById('btn-ai-run-tuned')?.addEventListener('click', () => {
+      this.aiSettingsPopover?.classList.add('hidden');
+      this.btnAiDetect?.click();
+    });
 
     // AI Automatic Region Detection
     this.btnAiDetect?.addEventListener('click', async () => {
@@ -859,13 +920,15 @@ class App {
       this.btnAiDetect.innerHTML = `<span class="ai-pulse-dot" style="display:inline-block; margin-right:4px;"></span> Detecting...`;
 
       try {
+        const opts = getAiDetectOptions();
         const b64 = this.project.getImageBase64();
         const res = await this.ai.detectRegions(
           this.project.imageFileName,
           b64,
-          0.70,
+          opts.minConfidence,
           this.project.imageWidth,
-          this.project.imageHeight
+          this.project.imageHeight,
+          opts
         );
 
         if (res && res.timedOut) {
@@ -891,8 +954,15 @@ class App {
 
         const candidates = Array.isArray(res) ? res : (res?.areas || []);
         if (!candidates || candidates.length === 0) {
-          alert('No regions detected with high confidence. Try the AI Point Tool (W) by clicking inside a region.');
+          alert('No regions detected with current settings. Try raising Edge Sensitivity (sliders icon next to AI Detect) or clicking a region with the AI Point Tool (W).');
         } else {
+          if (opts.replaceUnverified) {
+            const hasUnverifiedAi = (this.project.areas || []).some(a => a.verified === false && a.source === 'ai');
+            if (hasUnverifiedAi) {
+              this.project.pushSnapshot('Replace Unverified AI Regions');
+              this.project.areas = this.project.areas.filter(a => !(a.verified === false && a.source === 'ai'));
+            }
+          }
           candidates.forEach(cand => {
             const area = {
               ...cand,
@@ -922,8 +992,9 @@ class App {
       if (!this.project.image) return;
 
       try {
+        const opts = getAiDetectOptions();
         const b64 = this.project.getImageBase64();
-        const cand = await this.ai.segmentPoint(this.project.imageFileName, b64, imgPt.x, imgPt.y);
+        const cand = await this.ai.segmentPoint(this.project.imageFileName, b64, imgPt.x, imgPt.y, opts);
         if (cand) {
           const area = {
             ...cand,
@@ -1502,8 +1573,8 @@ class App {
       }
     };
     this.btnBulkLink?.addEventListener('click', openBulkLinkModal);
-    this.btnHeaderBulkLink?.addEventListener('click', openBulkLinkModal);
     this.btnPropBulkLink?.addEventListener('click', openBulkLinkModal);
+    this.btnQuickBulkLink?.addEventListener('click', openBulkLinkModal);
 
     // Close buttons
     const closeModal = () => {
